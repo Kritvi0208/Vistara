@@ -3,12 +3,13 @@
 **Attendee-growth command center for CampusFest 2025 (New Delhi)**  
 RISA Labs · Growth APM assignment · Challenge A (Attendee Growth) · **Ritvika Kulshreshtha**
 
-> **Live Deployed Product:** **https://vistara-campusfest.vercel.app**  
+> **Live Deployed Product (Google Cloud Run):** **https://vistara.cloud.run/**  
+> **Live Mirror (Vercel):** **https://vistara-campusfest.vercel.app**  
 > **GitHub Repository:** **https://github.com/Kritvi0208/Vistara**
 
 | Deliverable | Location / Link |
 |---|---|
-| **Live working product (Dashboard, Simulator, Execution, Gemini AI Analyst)** | **https://vistara-campusfest.vercel.app** (`app/` source) |
+| **Live working product (Cloud Run + Vercel)** | **https://vistara.cloud.run/** · **https://vistara-campusfest.vercel.app** (`app/` source) |
 | **Three-slide growth strategy (PDF)** | [`docs/Growth_Strategy.pdf`](docs/Growth_Strategy.pdf) |
 | **Three-slide strategy (editable PowerPoint)** | [`docs/Growth_Strategy.pptx`](docs/Growth_Strategy.pptx) |
 | **Original dataset (unmodified)** | [`data/original/Attendee Dataset.xlsx`](data/original/Attendee%20Dataset.xlsx) |
@@ -226,7 +227,7 @@ The model sits behind a small adapter (`ai/llm.py`): `GeminiAdapter` (google-gen
 
 ## 20. Technologies used
 
-Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite (with PostgreSQL `DATABASE_URL` support), openpyxl, `google-genai` (Gemini `gemini-2.5-flash` via Google AI Studio free tier), Uvicorn, pytest, httpx; vanilla HTML/CSS/JavaScript with **Chart.js 4.4.6 vendored** in `app/static/vendor/` (MIT licence included, no CDN). The 3-slide deck was exported via `pptxgenjs` and LibreOffice to PDF. Hosted on **Vercel** (`https://vistara-campusfest.vercel.app`) and **GitHub** (`https://github.com/Kritvi0208/Vistara`). No paid services are required.
+Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite (with PostgreSQL `DATABASE_URL` support), openpyxl, `google-genai` (Gemini `gemini-2.5-flash` via Google AI Studio free tier), Uvicorn, pytest, httpx; vanilla HTML/CSS/JavaScript with **Chart.js 4.4.6 vendored** in `app/static/vendor/` (MIT licence included, no CDN). The 3-slide deck was exported via `pptxgenjs` and LibreOffice to PDF. Hosted on **Google Cloud Run** (`https://vistara.cloud.run/`), **Vercel** (`https://vistara-campusfest.vercel.app`), and **GitHub** (`https://github.com/Kritvi0208/Vistara`). No paid services are required.
 
 **Implementation & verification:** All application modules — Excel ingestion, IST snapshot isolation, analytics, cohort simulator, data-quality checks, alerts, UI, Gemini tool orchestration, and the 54-test suite — were custom-built and verified directly against the original workbook.
 
@@ -264,8 +265,9 @@ The AI tests replace only the language model with `tests/scripted_model.py`, whi
 
 ## 24. Deployment
 
-- **Live Production Deployment (Vercel):** **https://vistara-campusfest.vercel.app** — configured via [`vercel.json`](vercel.json) using Vercel's native FastAPI runner (`app/main.py`) with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-2.5-flash` set in Vercel environment variables. Without an external `DATABASE_URL`, Vercel uses `/tmp/vistara.db` (persists across warm serverless requests and resets on cold starts; set `DATABASE_URL` to a hosted PostgreSQL database with `psycopg[binary]` for permanent cross-cold-start persistence).
-- **Container / Render Deployment:** [`Dockerfile`](Dockerfile) (`docker build -t vistara . && docker run -p 8000:8000 --env-file .env vistara`) and [`render.yaml`](render.yaml) (Render web service, health check `/health`) are also included.
+- **Primary Live Production Deployment (Google Cloud Run):** **https://vistara.cloud.run/** — containerized via [`Dockerfile`](Dockerfile) (`uvicorn app.main:app --host 0.0.0.0 --port 8000`) with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-2.5-flash` configured in Cloud Run environment variables.
+- **Live Serverless Mirror (Vercel):** **https://vistara-campusfest.vercel.app** — configured via [`vercel.json`](vercel.json) using Vercel's native FastAPI runner (`app/main.py`). Without an external `DATABASE_URL`, serverless/container SQLite resets on cold restarts; attach a persistent volume or set `DATABASE_URL` to hosted PostgreSQL with `psycopg[binary]` for permanent cross-restart persistence.
+- **Render Blueprint:** [`render.yaml`](render.yaml) is also included (health check `/health`).
 
 ## 25. Demonstration workflow
 
