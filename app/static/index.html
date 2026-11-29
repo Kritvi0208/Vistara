@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vistara — Intelligence in Every Move.</title>
+  <meta name="description" content="Vistara Command Center — attendee-growth analytics, campaigns, simulation, execution and the Vistara AI Analyst for CampusFest 2025, New Delhi." />
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="/static/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#overview" data-nav="overview" aria-label="Vistara home">
+      <img src="/static/img/vistara-mark.svg" alt="" />
+      <div>
+        <div class="brand-name">Vistara</div>
+        <div class="brand-tag">Intelligence in Every Move.</div>
+      </div>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <button data-nav="overview" class="active">Command Center</button>
+      <button data-nav="campaigns">Campaigns</button>
+      <button data-nav="simulator">Growth Simulator</button>
+      <button data-nav="execution">Execution</button>
+      <button data-nav="data">Data &amp; Audit</button>
+    </nav>
+    <div class="top-controls">
+      <div class="date-ctl">
+        <label for="snapDate">Snapshot</label>
+        <input type="date" id="snapDate" min="2025-01-15" max="2025-04-20" value="2025-03-15" />
+      </div>
+      <div class="chip-row" id="quickDates">
+        <button class="chip" data-snap="2025-03-14" title="Launch plan, day before revision">14 Mar</button>
+        <button class="chip" data-snap="2025-03-15" title="Planning cutoff (T−28)">15 Mar</button>
+        <button class="chip" data-snap="2025-04-13" title="Festival closes">13 Apr</button>
+        <button class="chip" data-snap="2025-04-20" title="Final audited state">20 Apr</button>
+      </div>
+      <div class="seg" role="group" aria-label="Data mode">
+        <button data-mode="live" title="Workspace with your edits">Live</button>
+        <button data-mode="baseline" title="Read-only view of the original workbook">Baseline</button>
+      </div>
+      <span class="rev" id="revBadge" title="Workspace revision">Rev —</span>
+      <button class="btn sm primary" id="aiToggle" aria-controls="aiPanel">AI Analyst</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <main class="main" id="main">
+      <!-- COMMAND CENTER -->
+      <section class="page active" id="page-overview">
+        <div class="page-head">
+          <div>
+            <h1>Vistara Command Center</h1>
+            <p id="ovSub">CampusFest 2025 · New Delhi · Verified unique external attendees</p>
+          </div>
+          <div class="toolbar"><button class="btn sm" data-ask="Give me a status briefing: funnel, biggest bottleneck and what to do next.">Ask for a briefing</button></div>
+        </div>
+        <div id="ovBanner"></div>
+        <div class="kpis" id="kpis"></div>
+        <div class="grid g-7-5">
+          <div class="card">
+            <div class="card-head"><div><h2>Reach-to-attendance funnel</h2><p id="funnelSub">Identified people → registrations → confirmations → verified attendees</p></div><span id="funnelTag"></span></div>
+            <div class="funnel" id="funnel"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Target vs actual</h2><p id="targetSub">Against the active target plan</p></div></div>
+            <div class="progress-list" id="targets"></div>
+          </div>
+        </div>
+        <div class="grid g2 mt">
+          <div class="card">
+            <div class="card-head"><div><h2>Registration &amp; attendance trend</h2><p id="trendSub">Cumulative, IST day boundaries</p></div>
+              <div class="seg" id="trendGran"><button data-g="week" class="active">Weekly</button><button data-g="day">Daily</button></div></div>
+            <div class="chart-box"><canvas id="trendChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Campaign efficiency</h2><p id="effSub">Cost per verified attendee by first-touch channel</p></div><span class="tag actual">Observational</span></div>
+            <div class="chart-box"><canvas id="effChart"></canvas></div>
+          </div>
+        </div>
+        <div class="grid g-5-7 mt">
+          <div class="card">
+            <div class="card-head"><div><h2>Budget utilization</h2><p id="budgetSub">Spent, committed and reserve</p></div><button class="btn sm" id="editConstraints">Edit budget &amp; caps</button></div>
+            <div class="budget-bar" id="budgetBar"></div>
+            <div class="legend" id="budgetLegend"></div>
+            <div class="chart-box sm mt"><canvas id="spendChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Operational alerts</h2><p>Budget, execution, experiments, forecast and capacity</p></div></div>
+            <div class="alerts" id="alerts"></div>
+          </div>
+        </div>
+        <div class="card mt">
+          <div class="card-head"><div><h2>Diagnosis</h2><p>Observed evidence vs candidate explanations (hypotheses are labelled)</p></div></div>
+          <div class="findings" id="findings"></div>
+        </div>
+      </section>
+
+      <!-- CAMPAIGNS -->
+      <section class="page" id="page-campaigns">
+        <div class="page-head">
+          <div><h1>Vistara Campaigns</h1><p>Historical channels, the five growth bets and new campaigns — budgets, owners, status and efficiency</p></div>
+          <div class="toolbar">
+            <div class="seg" id="campFilter">
+              <button data-f="all" class="active">All</button><button data-f="historical_channel">Historical</button><button data-f="growth_bet">Growth bets</button><button data-f="custom_campaign">New</button>
+            </div>
+            <input class="input search" id="campSearch" placeholder="Search name, owner, ID" aria-label="Search campaigns" />
+            <button class="btn primary" id="newCampaign">+ New campaign</button>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <div class="card-head"><div><h2>Historical efficiency</h2><p id="campEffSub">Observed cost per outcome vs blended benchmark</p></div><span class="tag actual">Observational</span></div>
+            <div class="chart-box sm"><canvas id="campEffChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Growth bets — modelled contribution</h2><p>Incremental attendees and marginal CPA from the live portfolio</p></div><span class="tag projection">Projection</span></div>
+            <div class="chart-box sm"><canvas id="betChart"></canvas></div>
+          </div>
+        </div>
+        <div class="card mt" style="padding:0">
+          <div class="table-wrap" style="border:0">
+            <table class="tbl" id="campTable">
+              <thead><tr>
+                <th>Campaign</th><th>Owner</th><th>Status</th><th class="num">Budget</th><th class="num">Spend</th>
+                <th class="num">Identified</th><th class="num">Regs</th><th class="num">Confirmed</th><th class="num">Attended</th>
+                <th class="num">CPA / Marg. CPA</th><th>Efficiency</th><th class="num">Score</th><th></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="xs muted mt">CPA for historical channels = spend ÷ verified attendees (first-touch, observational; available from 12 Apr). Before the festival, efficiency uses cost per confirmed registration. Growth bets show projected marginal CPA (budget ÷ modelled incremental attendees).</p>
+      </section>
+
+      <!-- SIMULATOR -->
+      <section class="page" id="page-simulator">
+        <div class="page-head">
+          <div><h1>Vistara Growth Simulator</h1><p>Disjoint-cohort model: C = C₀·r<sub>retain</sub> + recovered + existing·r<sub>conf</sub> + new leads·r<sub>reg</sub>·r<sub>conf</sub>; A = min(cap, C·r<sub>show</sub> + walk-ins)</p></div>
+          <div class="toolbar">
+            <div class="seg" id="presetSeg"><button data-p="no_new_bets">No new bets</button><button data-p="base">Base</button><button data-p="stretch">Stretch</button><button data-p="custom">Custom</button></div>
+            <button class="btn primary" id="applyScenario">Apply &amp; save scenario</button>
+          </div>
+        </div>
+        <div class="sim-layout">
+          <div class="card" id="simControls"></div>
+          <div>
+            <div class="result-hero" id="simHero"></div>
+            <div class="grid g2">
+              <div class="card"><div class="card-head"><div><h2>Attendance bridge</h2><p>No-new-bets → bets → projection → capacity</p></div><span class="tag projection">Projection</span></div><div class="chart-box sm"><canvas id="bridgeChart"></canvas></div></div>
+              <div class="card"><div class="card-head"><div><h2>Feasibility</h2><p>Budget, capacity and pool checks</p></div></div><div id="simChecks"></div></div>
+            </div>
+            <div class="grid g2 mt">
+              <div class="card"><div class="card-head"><div><h2>Confirmation cohorts</h2><p id="cohortSub"></p></div></div><div id="simCohorts"></div></div>
+              <div class="card"><div class="card-head"><div><h2>Per-initiative contribution</h2><p>Sequential attribution, pre-cap</p></div></div><div id="simBets"></div></div>
+            </div>
+            <p class="xs muted mt" id="simLimits"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXECUTION -->
+      <section class="page" id="page-execution">
+        <div class="page-head">
+          <div><h1>Execution</h1><p>Tasks, owners and deadlines linked to campaigns; experiment gates that decide scale, change or stop</p></div>
+          <div class="toolbar">
+            <div class="tabs" id="execTabs"><button data-t="tasks" class="active">Tasks</button><button data-t="experiments">Experiments</button></div>
+          </div>
+        </div>
+        <div id="exec-tasks">
+          <div class="stats" id="taskStats"></div>
+          <div class="toolbar" style="margin-bottom:14px">
+            <select class="input" id="fOwner" aria-label="Filter by owner"><option value="">All owners</option></select>
+            <select class="input" id="fCampaign" aria-label="Filter by campaign"><option value="">All campaigns</option></select>
+            <select class="input" id="fWhen" aria-label="Filter by timing"><option value="">Any due date</option><option value="overdue">Overdue</option><option value="upcoming">Due in 7 days</option></select>
+            <span style="flex:1"></span>
+            <button class="btn primary" id="newTask">+ New task</button>
+          </div>
+          <div class="board" id="board"></div>
+        </div>
+        <div id="exec-experiments" class="hidden">
+          <div class="banner"><span>ℹ</span><div>Gates are operational decision rules, not significance tests. <b>Scale</b> includes the boundary; <b>Change</b> excludes the scale boundary and includes the stop boundary; below the minimum sample the decision is <b>insufficient evidence</b>. Leading indicators are proxies — confirm against verified check-ins.</div></div>
+          <div class="exp-grid" id="expGrid"></div>
+        </div>
+      </section>
+
+      <!-- DATA & AUDIT -->
+      <section class="page" id="page-data">
+        <div class="page-head">
+          <div><h1>Data &amp; Audit</h1><p>Provenance of the supplied workbook, cleaning checks, workspace revisions and reset</p></div>
+          <div class="toolbar"><button class="btn danger" id="resetBtn">Reset to baseline</button></div>
+        </div>
+        <div class="grid g2">
+          <div class="card"><div class="card-head"><div><h2>Dataset provenance</h2><p>Original workbook is never modified</p></div><span id="immutableTag"></span></div><dl class="kv" id="provenance"></dl></div>
+          <div class="card"><div class="card-head"><div><h2>Workspace</h2><p>Live edits are versioned; Baseline mode ignores them</p></div></div><dl class="kv" id="wsInfo"></dl></div>
+        </div>
+        <div class="card mt">
+          <div class="card-head"><div><h2>Data-quality checks</h2><p id="dqSub">Recomputed from the immutable source tables</p></div></div>
+          <div class="table-wrap"><table class="tbl" id="dqTable"><thead><tr><th>Area</th><th>Check</th><th class="num">Actual</th><th class="num">Expected</th><th>Status</th><th>Rule</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="grid g2 mt">
+          <div class="card">
+            <div class="card-head"><div><h2>Logged data adjustments</h2><p>User corrections to spend or funnel counts (live mode only)</p></div></div>
+            <div class="table-wrap"><table class="tbl" id="adjTable"><thead><tr><th>Date</th><th>Campaign</th><th>Change</th><th>Reason</th><th></th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Revision history</h2><p>Every workspace change, including AI-confirmed actions</p></div></div>
+            <div class="table-wrap" style="max-height:360px;overflow-y:auto"><table class="tbl" id="auditTable"><thead><tr><th>#</th><th>When (UTC)</th><th>Change</th><th>Actor</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+        <div class="card mt">
+          <div class="card-head"><div><h2>Metric definitions</h2><p>How Vistara counts each KPI</p></div></div>
+          <div class="table-wrap"><table class="tbl" id="defTable"><thead><tr><th>Metric</th><th>Definition</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- AI ANALYST -->
+    <aside class="ai-panel" id="aiPanel" aria-label="Vistara AI Analyst">
+      <div class="ai-head">
+        <div class="ai-title">
+          <h2><span class="status-dot" id="aiDot"></span>Vistara AI Analyst</h2>
+          <div class="toolbar">
+            <button class="btn sm ghost" id="aiClear" title="Start a new conversation">New chat</button>
+            <button class="btn sm ghost icon" id="aiClose" aria-label="Close AI Analyst">✕</button>
+          </div>
+        </div>
+        <div class="ai-ctx" id="aiCtx">Grounded in live workspace data</div>
+      </div>
+      <div class="ai-body" id="aiBody"></div>
+      <div class="ai-foot">
+        <form class="ai-input" id="aiForm">
+          <textarea id="aiText" rows="1" placeholder="Ask about funnel, campaigns, budget, scenarios…" aria-label="Message the AI Analyst"></textarea>
+          <button class="btn primary" type="submit" id="aiSend">Send</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <button class="btn primary fab" id="aiFab">AI Analyst</button>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

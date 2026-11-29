@@ -1,0 +1,16 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# local databases
+data/*.db
+data/*.db-*
+# logs / temp
+*.log
+.DS_Store
