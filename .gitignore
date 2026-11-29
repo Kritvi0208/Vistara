@@ -14,3 +14,6 @@ data/*.db-*
 # logs / temp
 *.log
 .DS_Store
+
+.vercel
+.env*
