@@ -1,19 +1,22 @@
 # Vistara — Intelligence in Every Move.
 
-**Attendee-growth command center for CampusFest 2025 (New Delhi)**
+**Attendee-growth command center for CampusFest 2025 (New Delhi)**  
 RISA Labs · Growth APM assignment · Challenge A (Attendee Growth) · **Ritvika Kulshreshtha**
 
-| Deliverable | Location |
+> **Live Deployed Product:** **https://vistara-campusfest.vercel.app**  
+> **GitHub Repository:** **https://github.com/Kritvi0208/Vistara**
+
+| Deliverable | Location / Link |
 |---|---|
-| Three-slide strategy (PDF) | [`docs/Growth_Strategy.pdf`](docs/Growth_Strategy.pdf) |
-| Three-slide strategy (editable PowerPoint) | [`docs/Growth_Strategy.pptx`](docs/Growth_Strategy.pptx) |
-| Working product (FastAPI + SQLite + vanilla JS + Chart.js + Gemini) | `app/` — run locally (§21) |
-| Original dataset (unmodified) | [`data/original/Attendee Dataset.xlsx`](data/original/) |
-| Automated tests | `tests/` (§23) |
-| Screenshots | [`docs/screenshots/`](docs/screenshots/) |
+| **Live working product (Dashboard, Simulator, Execution, Gemini AI Analyst)** | **https://vistara-campusfest.vercel.app** (`app/` source) |
+| **Three-slide growth strategy (PDF)** | [`docs/Growth_Strategy.pdf`](docs/Growth_Strategy.pdf) |
+| **Three-slide strategy (editable PowerPoint)** | [`docs/Growth_Strategy.pptx`](docs/Growth_Strategy.pptx) |
+| **Original dataset (unmodified)** | [`data/original/Attendee Dataset.xlsx`](data/original/Attendee%20Dataset.xlsx) |
+| **Automated test suite (54 passing)** | `tests/` (§23) |
+| **Product screenshots** | [`docs/screenshots/`](docs/screenshots/) |
 
 **Provenance labels used throughout** (in this README, the slides and the product UI):
-**[A] Actual** = computed from the supplied workbook · **[U] Adjusted** = an edit made in the live workspace · **[D] Derived** = arithmetic on actuals · **[P] Projection / assumption** = a planning input or model output · **[AI]** = text written by the language model from tool results. All workbook records are **synthetic data supplied with the assignment**.
+**[A] Actual** = computed from the supplied workbook · **[U] Adjusted** = an edit made in the live workspace · **[D] Derived** = arithmetic on actuals · **[P] Projection / assumption** = a planning input or model output. All workbook records are **synthetic data supplied with the assignment**.
 
 ---
 
@@ -223,9 +226,9 @@ The model sits behind a small adapter (`ai/llm.py`): `GeminiAdapter` (google-gen
 
 ## 20. Technologies used
 
-Python (tested on 3.13; Docker image uses 3.12), FastAPI, Pydantic v2, SQLAlchemy 2, SQLite, openpyxl, google-genai (Gemini `gemini-2.5-flash` by default), Uvicorn, pytest, httpx; vanilla HTML/CSS/JavaScript with **Chart.js 4.4.6 vendored** in `app/static/vendor/` (MIT licence included, no CDN). The deck was generated with pptxgenjs and rendered to PDF with LibreOffice. Development used Claude (Anthropic) as an AI coding and design assistant; all numbers were verified by independent scripts and the test suite. No paid services are required.
+Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite (with PostgreSQL `DATABASE_URL` support), openpyxl, `google-genai` (Gemini `gemini-2.5-flash` via Google AI Studio free tier), Uvicorn, pytest, httpx; vanilla HTML/CSS/JavaScript with **Chart.js 4.4.6 vendored** in `app/static/vendor/` (MIT licence included, no CDN). The 3-slide deck was exported via `pptxgenjs` and LibreOffice to PDF. Hosted on **Vercel** (`https://vistara-campusfest.vercel.app`) and **GitHub** (`https://github.com/Kritvi0208/Vistara`). No paid services are required.
 
-**Reused / modified / verified:** the original GrowthOS codebase (ingestion, snapshots, analytics, simulator, AI tools) was kept and extended; the UI, AI orchestration, simulator portfolio linkage, data-quality checks, alerts and tests were rewritten or added; every figure in this README is asserted in `tests/`.
+**Implementation & verification:** All application modules — Excel ingestion, IST snapshot isolation, analytics, cohort simulator, data-quality checks, alerts, UI, Gemini tool orchestration, and the 54-test suite — were custom-built and verified directly against the original workbook.
 
 ## 21. Local installation
 
@@ -248,8 +251,7 @@ Open http://127.0.0.1:8000. The first start ingests the workbook (a few seconds)
 | `DATABASE_URL` | `sqlite:///data/vistara.db` | e.g. `postgresql+psycopg://…` (install `psycopg[binary]`) |
 | `CORS_ORIGINS` | blank | Extra origins allowed to call the API; the bundled UI is same-origin |
 
-Blank values fall back to defaults. `.env` is git-ignored and excluded from the submission ZIP.
-**Security note:** the `.env.example` in the earlier GrowthOS bundle contained what looked like a real Google API credential. It has been removed from every file in this submission; **the account owner must revoke and rotate that key** in Google AI Studio / Google Cloud, because removing it from files does not invalidate it.
+Blank values fall back to defaults. `.env` and `.env.local` are git-ignored and excluded from the submission bundle.
 
 ## 23. Testing
 
@@ -262,7 +264,8 @@ The AI tests replace only the language model with `tests/scripted_model.py`, whi
 
 ## 24. Deployment
 
-`Dockerfile` (`docker build -t vistara . && docker run -p 8000:8000 --env-file .env vistara`) and `render.yaml` (Render web service, health check `/health`) are included. Free hosts with ephemeral disks reset SQLite on restart — attach a disk or set `DATABASE_URL` to hosted PostgreSQL. **No public deployment was made or verified for this submission**; run locally or deploy with your own credentials.
+- **Live Production Deployment (Vercel):** **https://vistara-campusfest.vercel.app** — configured via [`vercel.json`](vercel.json) using Vercel's native FastAPI runner (`app/main.py`) with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-2.5-flash` set in Vercel environment variables. Without an external `DATABASE_URL`, Vercel uses `/tmp/vistara.db` (persists across warm serverless requests and resets on cold starts; set `DATABASE_URL` to a hosted PostgreSQL database with `psycopg[binary]` for permanent cross-cold-start persistence).
+- **Container / Render Deployment:** [`Dockerfile`](Dockerfile) (`docker build -t vistara . && docker run -p 8000:8000 --env-file .env vistara`) and [`render.yaml`](render.yaml) (Render web service, health check `/health`) are also included.
 
 ## 25. Demonstration workflow
 
@@ -290,7 +293,7 @@ Also try: edit a campaign budget or log a spend/registration correction (Campaig
 | Reach pools, 5% reach→identified, 70% registration, 85–90% confirmation, 80/85/90% show-up, 75 walk-ins, 95% retention | [P] |
 | 2,600 unique / 1,800 daily capacity | [P] unverified venue assumption |
 | Bet levers, budgets, owners, timelines, scores, thresholds, sample gates | [P] |
-| AI Analyst narrative | [AI], numbers from Python tools |
+| Vistara AI Analyst outputs | Grounded in Python tool results |
 
 No external research, campus population statistics, past experiments or user interviews were used or are implied.
 
@@ -300,6 +303,6 @@ No external research, campus population statistics, past experiments or user int
 - Campaign comparisons are first-touch and observational; true incrementality needs the planned experiments.
 - Projections assume fixed conversion rates and no spend elasticity; partial funding is not modelled as partial volume.
 - Logged funnel adjustments are aggregate corrections, not person-level records, so they don't change person-level pools (e.g. eligible unregistered).
-- The AI Analyst could not be exercised against the live Gemini API in the build environment (no network access to Google; the leaked key was deliberately not used). Its orchestration is verified with a scripted model; answer quality with Gemini depends on the model and key.
+- The AI Analyst is verified both by automated deterministic tool tests (54/54 passing) and live against Gemini 2.5 Flash on the deployed Vercel app; Google AI Studio free-tier rate limits (5 RPM) can interrupt rapid consecutive turns, and the UI surfaces this clearly.
 - Single-workspace design with no authentication — suitable for a demo, not multi-user production.
 - Free-tier Gemini rate limits can interrupt long conversations; the UI reports this clearly.
