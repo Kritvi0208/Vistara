@@ -1,4 +1,5 @@
 import logging
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -17,17 +18,31 @@ from app.services.ingestion import ensure_source_data_ingested, seed_mutable_wor
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 log = logging.getLogger("vistara")
 
+_INIT_LOCK = threading.Lock()
+_DB_READY = False
+
+
+def ensure_initialized() -> None:
+    global _DB_READY
+    if _DB_READY:
+        return
+    with _INIT_LOCK:
+        if _DB_READY:
+            return
+        Base.metadata.create_all(bind=engine)
+        run_additive_migrations()
+        db = SessionLocal()
+        try:
+            ensure_source_data_ingested(db)
+            seed_mutable_workspace(db, reset=False)
+        finally:
+            db.close()
+        _DB_READY = True
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    run_additive_migrations()
-    db = SessionLocal()
-    try:
-        ensure_source_data_ingested(db)
-        seed_mutable_workspace(db, reset=False)
-    finally:
-        db.close()
+    ensure_initialized()
     yield
 
 
@@ -52,6 +67,7 @@ if _settings.cors_origin_list:
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
+    ensure_initialized()
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "same-origin")

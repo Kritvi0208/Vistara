@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import List
@@ -10,7 +11,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 PRODUCT_NAME = "Vistara"
 PRODUCT_TAGLINE = "Intelligence in Every Move."
 
-_DEFAULT_DB = f"sqlite:///{(BASE_DIR / 'data' / 'vistara.db').as_posix()}"
+_DEFAULT_DB = (
+    "sqlite:////tmp/vistara.db"
+    if os.environ.get("VERCEL")
+    else f"sqlite:///{(BASE_DIR / 'data' / 'vistara.db').as_posix()}"
+)
 _DEFAULT_WORKBOOK = str(BASE_DIR / "data" / "original" / "Attendee Dataset.xlsx")
 
 
